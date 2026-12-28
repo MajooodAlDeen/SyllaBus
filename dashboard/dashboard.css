@@ -40,42 +40,94 @@ h2 {
   border-top: 5px solid var(--amber);
 }
 
-.card details,
-.note {
-  margin: 14px 0 0;
+table {
+  width: 100%;
+  margin-top: 16px;
+  border-collapse: collapse;
+  table-layout: fixed; /* the columns line up from one semester to the next */
+  border: 1px solid #d9dde6;
+  background: #ffffff;
+}
+
+th {
+  padding: 10px 16px;
+  background: var(--navy);
+  color: #ffffff;
+  font-size: 0.8rem;
+  text-align: left;
+}
+
+th:first-child {
+  width: 130px;
+}
+
+th:last-child {
+  width: 300px;
+}
+
+td {
+  padding: 10px 16px;
+  border-top: 1px solid #e3e6ec;
+  overflow-wrap: anywhere;
+}
+
+tbody tr:hover {
+  background: #fff9ec;
+}
+
+td .title {
+  display: inline;
+  margin: 0;
+}
+
+/* The outline cell. */
+.action {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 34px;
+  color: #5b6478;
   font-size: 0.9em;
 }
 
-.contents {
-  max-height: 320px;
-  overflow-y: auto;
+.action .view,
+.action .view:hover {
+  padding: 5px 14px;
+  border: none;
+  border-radius: 999px;
+  background: #ffe7ba;
+  color: var(--navy);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  white-space: nowrap;
+  cursor: pointer;
 }
 
-.contents h3 {
-  margin: 14px 0 4px;
+.action .view:hover {
+  background: var(--amber);
+}
+
+.action .view:focus-visible {
+  outline: 3px solid var(--navy);
+  outline-offset: 2px;
+}
+
+.action .change,
+.action .change:hover {
+  padding: 4px;
+  background: none;
   color: #5b6478;
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  text-decoration: underline;
 }
 
-.contents ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
+.missing {
+  white-space: nowrap;
 }
 
-.contents li {
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 6px 0;
-  border-bottom: 1px solid #eef0f4;
-}
-
-.type {
-  color: #5b6478;
-  font-size: 0.75rem;
+.action select {
+  flex: 1;
+  min-width: 0;
 }
 
 summary {

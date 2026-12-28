@@ -15,7 +15,8 @@ export class D2lClient {
 
   // GET a path and return the parsed JSON, or throw an error saying what went wrong.
   // "label" names the request in the report, so no ids or bookmarks end up there.
-  async getJson(path, label, { recordShape = true } = {}) {
+  // With optional set, a 403 or 404 means "this course has none" and gives null.
+  async getJson(path, label, { recordShape = true, optional = false } = {}) {
     const response = await fetch(this.school.baseUrl + path, {
       credentials: "include", // send the existing login cookies
       redirect: "manual", // a redirect here means "go and log in"
@@ -26,6 +27,7 @@ export class D2lClient {
     const entry = { request: label, status: response.status, contentType };
     this.report.push(entry);
 
+    if (optional && (response.status === 403 || response.status === 404)) return null;
     if (response.type === "opaqueredirect" || response.status === 401 || response.status === 403) {
       entry.problem = "not logged in (redirect, 401 or 403)";
       throw new NotLoggedInError(`${label}: not logged in`);
@@ -81,7 +83,7 @@ export class D2lClient {
     throw new Error("myenrollments: too many pages");
   }
 
-  // Every topic in a course's Content section, as one flat list.
+  // A course's Content section: its modules (the tabs) and topics (the items in them), as flat lists.
   async getContents(courseId, label) {
     const version = await this.getLatestVersion("le");
     const body = await this.getJson(`/d2l/api/le/${version}/${courseId}/content/toc`, label, {
@@ -89,12 +91,21 @@ export class D2lClient {
     });
 
     const topics = [];
+    const modules = [];
     const walk = (module, path) => {
       const { Modules, Topics, ...record } = module;
       if (typeof record.Title !== "string" || !Array.isArray(Modules) || !Array.isArray(Topics)) {
         throw new Error(`${label}: a module does not have the expected structure`);
       }
       this.moduleRecords.push(record);
+      modules.push({
+        kind: "module",
+        id: record.ModuleId,
+        title: record.Title,
+        modules: path, // the module names above it
+        isHidden: record.IsHidden,
+        topicCount: Topics.length,
+      });
       const here = [...path, record.Title];
 
       for (const topic of Topics) {
@@ -103,6 +114,7 @@ export class D2lClient {
         }
         this.topicRecords.push(topic);
         topics.push({
+          kind: "topic",
           id: topic.TopicId,
           title: topic.Title,
           modules: here, // the module names leading to it
@@ -121,7 +133,43 @@ export class D2lClient {
       throw new Error(`${label}: the response does not have the expected structure`);
     }
     for (const module of body.Modules) walk(module, []);
-    return topics;
+    return { topics, modules };
+  }
+
+  // The Overview page at the top of Content, which some schools call "Course Outline".
+  // It is not part of the table of contents. Returns an item if it has a file, else null.
+  async getOverview(courseId, label) {
+    const version = await this.getLatestVersion("le");
+    const body = await this.getJson(`/d2l/api/le/${version}/${courseId}/overview`, label, {
+      optional: true,
+    });
+    if (body?.HasAttachment !== true) return null;
+    return { kind: "overview", id: courseId, title: "Course Outline", modules: [] };
+  }
+
+  // Download the Overview's file. Returns { blob, fileName }.
+  async getOverviewFile(courseId) {
+    const version = await this.getLatestVersion("le");
+    const response = await fetch(
+      `${this.school.baseUrl}/d2l/api/le/${version}/${courseId}/overview/attachment`,
+      { credentials: "include", redirect: "manual", cache: "no-store" },
+    );
+    if (response.type === "opaqueredirect" || response.status === 401) {
+      throw new NotLoggedInError("overview file: not logged in");
+    }
+    if (!response.ok) throw new Error(`overview file: the server answered ${response.status}`);
+
+    const disposition = response.headers.get("content-disposition");
+    return { blob: await response.blob(), fileName: fileNameFrom(disposition) };
+  }
+
+  // CourseLink's own page for a module (the Content page with that tab selected) or a topic.
+  viewUrl(courseId, item) {
+    const content = `${this.school.baseUrl}/d2l/le/content/${courseId}`;
+    if (item.kind === "module") {
+      return `${content}/Home?itemIdentifier=D2L.LE.Content.ContentObject.ModuleCO-${item.id}`;
+    }
+    return `${content}/viewContent/${item.id}/View`;
   }
 
   // Requests made and the fields they returned. Contains no names, ids or addresses.
@@ -166,4 +214,11 @@ function fileEnding(url) {
   const known = ["pdf", "doc", "docx", "ppt", "pptx", "xls", "xlsx", "html", "htm", "txt", "zip", "mp4", "png", "jpg"];
   const ending = String(url ?? "").split(/[?#]/)[0].split(".").pop().toLowerCase();
   return known.includes(ending) ? ending : "other";
+}
+
+// The file name from a header such as: attachment; filename="outline.pdf"
+function fileNameFrom(disposition) {
+  const encoded = disposition?.match(/filename\*=UTF-8''([^;]+)/i);
+  if (encoded) return decodeURIComponent(encoded[1]);
+  return disposition?.match(/filename="?([^";]+)"?/i)?.[1] ?? "course-outline";
 }

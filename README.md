@@ -7,13 +7,9 @@ Unofficial: not made or endorsed by the University of Guelph or D2L.
 
 ## Status
 
-Step 3 of 7: courses are grouped by semester, with resource sites kept apart,
-and the dashboard shows what is in each course's Content section. It does not
-pick out the outlines yet.
-
-The semester comes from a tag such as F26 in the course code or name, or else
-from the course's start date. Sites without a course code, and co-op sites, are
-listed under Resources. These rules are in `schools/guelph.js`.
+The dashboard groups courses by semester, keeps resource sites apart, and gives
+shows in a table whether each outline was found. **Found** opens it. When it cannot tell which item is the
+outline, you choose it and the choice is remembered. Downloading is not built yet.
 
 Log in to CourseLink in the same Chrome profile first. SyllaBus uses that login
 and never sees your password.
