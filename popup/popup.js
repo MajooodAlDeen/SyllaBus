@@ -36,12 +36,12 @@ async function showCourses() {
 
     const showTerm = () => {
       const chosen = terms.filter((t) => termMenu.value === "all" || termMenu.value === t.key);
-      courseList.replaceChildren(...chosen.flatMap((t) => t.courses).map(courseItem));
+      courseList.replaceChildren(...chosen.flatMap((t) => t.courses).map((c) => courseItem(c, guelph)));
     };
     fillTermMenu(termMenu, terms, defaultTermKey(terms));
     termMenu.addEventListener("change", showTerm);
     showTerm();
-    resourceList.replaceChildren(...resources.map(courseItem));
+    resourceList.replaceChildren(...resources.map((c) => courseItem(c, guelph)));
 
     status.hidden = true;
     content.hidden = false;

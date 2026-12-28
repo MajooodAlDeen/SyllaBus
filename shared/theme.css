@@ -76,28 +76,58 @@ button:focus-visible {
 }
 
 .courses {
+  display: grid;
+  gap: 10px;
   padding: 0;
   list-style: none;
 }
 
-.courses > li {
-  padding: 10px 0;
-  border-bottom: 1px solid #e3e6ec;
-}
-
-.courses a {
-  color: var(--navy);
+.card {
+  min-width: 0;
+  padding: 14px 16px;
+  border: 1px solid #e3e6ec;
+  border-left: 5px solid var(--amber);
+  border-radius: 10px;
+  background: #ffffff;
+  overflow-wrap: anywhere;
 }
 
 .heading {
   display: flex;
   justify-content: space-between;
-  gap: 16px;
+  align-items: center;
+  gap: 8px;
+}
+
+.code {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--navy);
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 700;
 }
 
 .reason {
+  margin-left: auto;
   color: #5b6478;
-  white-space: nowrap;
+  font-size: 0.8rem;
+}
+
+.title {
+  display: block;
+  margin-top: 6px;
+  color: var(--navy);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.title:hover {
+  text-decoration: underline;
+}
+
+.heading:empty {
+  display: none;
 }
 
 .term-picker {

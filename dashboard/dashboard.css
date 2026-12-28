@@ -7,21 +7,75 @@ header {
   font-size: 32px;
 }
 
+body {
+  background: #f4f6fa;
+}
+
+header {
+  background: #ffffff;
+}
+
 main {
-  max-width: 900px;
+  max-width: 1100px;
   margin: 0 auto;
   padding: 32px;
 }
 
 h2 {
-  margin: 28px 0 0;
-  font-size: 1.1em;
+  margin: 32px 0 0;
+  padding-bottom: 6px;
+  border-bottom: 2px solid #d9dde6;
+  font-size: 1.15em;
 }
 
-.courses details,
+.courses {
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  align-items: start; /* opening one card does not stretch its neighbours */
+  gap: 16px;
+}
+
+.card {
+  box-shadow: 0 1px 3px rgb(20 33 61 / 8%);
+  border-left-width: 1px;
+  border-top: 5px solid var(--amber);
+}
+
+.card details,
 .note {
-  margin: 8px 0 0;
+  margin: 14px 0 0;
   font-size: 0.9em;
+}
+
+.contents {
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+.contents h3 {
+  margin: 14px 0 4px;
+  color: #5b6478;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.contents ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.contents li {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 0;
+  border-bottom: 1px solid #eef0f4;
+}
+
+.type {
+  color: #5b6478;
+  font-size: 0.75rem;
 }
 
 summary {
@@ -31,8 +85,9 @@ summary {
 #resources-section {
   margin-top: 36px;
   padding: 12px 16px;
-  border: 2px solid #e3e6ec;
+  border: 1px solid #d9dde6;
   border-radius: 10px;
+  background: #ffffff;
 }
 
 #resources-section > summary {

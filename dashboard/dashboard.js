@@ -49,7 +49,7 @@ async function load() {
     const { terms, resources } = organizeCourses(await client.getCourses(), guelph);
     for (const term of terms) addTerm(term);
 
-    resourcesList.append(...resources.map(courseItem));
+    resourcesList.append(...resources.map((c) => courseItem(c, guelph)));
     resourcesSection.hidden = resources.length === 0;
 
     fillTermMenu(termMenu, terms, defaultTermKey(terms));
@@ -80,7 +80,7 @@ function addTerm(term) {
   const list = document.createElement("ul");
   list.className = "courses";
   for (const course of term.courses) {
-    const item = courseItem(course);
+    const item = courseItem(course, guelph);
     list.append(item);
     rows.push({ course, termKey: term.key, item, loaded: false });
   }
@@ -149,12 +149,36 @@ async function showContents(course, item, label) {
   const details = document.createElement("details");
   const heading = document.createElement("summary");
   heading.textContent = `${topics.length} item(s) in Content`;
-  const files = document.createElement("ul");
-  for (const topic of topics) {
-    const file = document.createElement("li");
-    file.textContent = `${[...topic.modules, topic.title].join(" › ")} (${topic.type})`;
-    files.append(file);
-  }
-  details.append(heading, files);
+  details.append(heading, contentsList(topics));
   note.replaceWith(details);
+}
+
+// The items listed under the name of the module that holds them.
+function contentsList(topics) {
+  const groups = new Map();
+  for (const topic of topics) {
+    const module = topic.modules.join(" › ");
+    if (!groups.has(module)) groups.set(module, []);
+    groups.get(module).push(topic);
+  }
+
+  const contents = document.createElement("div");
+  contents.className = "contents";
+  for (const [module, moduleTopics] of groups) {
+    const name = document.createElement("h3");
+    name.textContent = module;
+
+    const list = document.createElement("ul");
+    for (const topic of moduleTopics) {
+      const row = document.createElement("li");
+      row.textContent = topic.title;
+      const type = document.createElement("span");
+      type.className = "type";
+      type.textContent = topic.type;
+      row.append(type);
+      list.append(row);
+    }
+    contents.append(name, list);
+  }
+  return contents;
 }
