@@ -18,12 +18,21 @@ main {
   list-style: none;
 }
 
-.courses li {
+.courses > li {
+  padding: 12px 0;
+  border-bottom: 1px solid #e3e6ec;
+}
+
+.heading {
   display: flex;
   justify-content: space-between;
   gap: 16px;
-  padding: 12px 0;
-  border-bottom: 1px solid #e3e6ec;
+}
+
+.courses details,
+.note {
+  margin: 8px 0 0;
+  font-size: 0.9em;
 }
 
 .courses a {

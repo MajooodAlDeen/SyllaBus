@@ -7,7 +7,8 @@ Unofficial: not made or endorsed by the University of Guelph or D2L.
 
 ## Status
 
-Step 2 of 7: the dashboard lists your current courses. It does not look for outlines yet.
+Step 3 of 7: the dashboard lists your current courses and what is in each one's
+Content section. It does not pick out the outlines yet.
 
 Log in to CourseLink in the same Chrome profile first. SyllaBus uses that login
 and never sees your password.

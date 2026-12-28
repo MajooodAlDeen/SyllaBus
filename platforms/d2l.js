@@ -8,11 +8,14 @@ export class D2lClient {
     this.school = school;
     // Notes about each response (field names and types only, never values).
     this.report = [];
+    // Raw module and topic records from every table of contents, for the report only.
+    this.moduleRecords = [];
+    this.topicRecords = [];
   }
 
   // GET a path and return the parsed JSON, or throw an error saying what went wrong.
   // "label" names the request in the report, so no ids or bookmarks end up there.
-  async getJson(path, label) {
+  async getJson(path, label, { recordShape = true } = {}) {
     const response = await fetch(this.school.baseUrl + path, {
       credentials: "include", // send the existing login cookies
       redirect: "manual", // a redirect here means "go and log in"
@@ -35,13 +38,15 @@ export class D2lClient {
     }
 
     const body = await response.json();
-    entry.shape = describeShape(body);
+    if (recordShape) entry.shape = describeShape(body);
     return body;
   }
 
   // The newest API version the server offers for a product such as "lp" or "le".
   async getLatestVersion(productCode) {
-    const products = await this.getJson("/d2l/api/versions/", "versions");
+    // Asked once, then reused for every later request.
+    this.versions ??= this.getJson("/d2l/api/versions/", "versions");
+    const products = await this.versions;
     const product = Array.isArray(products) && products.find((p) => p.ProductCode === productCode);
     if (!product || typeof product.LatestVersion !== "string") {
       throw new Error(`versions: no usable entry for "${productCode}"`);
@@ -76,6 +81,60 @@ export class D2lClient {
     throw new Error("myenrollments: too many pages");
   }
 
+  // Every topic in a course's Content section, as one flat list.
+  async getContents(courseId, label) {
+    const version = await this.getLatestVersion("le");
+    const body = await this.getJson(`/d2l/api/le/${version}/${courseId}/content/toc`, label, {
+      recordShape: false, // too big to repeat per course, see getStructureReport
+    });
+
+    const topics = [];
+    const walk = (module, path) => {
+      const { Modules, Topics, ...record } = module;
+      if (typeof record.Title !== "string" || !Array.isArray(Modules) || !Array.isArray(Topics)) {
+        throw new Error(`${label}: a module does not have the expected structure`);
+      }
+      this.moduleRecords.push(record);
+      const here = [...path, record.Title];
+
+      for (const topic of Topics) {
+        if (typeof topic?.Title !== "string") {
+          throw new Error(`${label}: a topic does not have the expected structure`);
+        }
+        this.topicRecords.push(topic);
+        topics.push({
+          id: topic.TopicId,
+          title: topic.Title,
+          modules: here, // the module names leading to it
+          type: topic.TypeIdentifier, // for example "File" or "Link"
+          url: topic.Url,
+          isHidden: topic.IsHidden,
+          isLocked: topic.IsLocked,
+          isBroken: topic.IsBroken,
+        });
+      }
+      for (const child of Modules) walk(child, here);
+    };
+
+    if (!Array.isArray(body.Modules)) {
+      this.report.push({ request: label, problem: "no Modules list", shape: describeShape(body) });
+      throw new Error(`${label}: the response does not have the expected structure`);
+    }
+    for (const module of body.Modules) walk(module, []);
+    return topics;
+  }
+
+  // Requests made and the fields they returned. Contains no names, ids or addresses.
+  getStructureReport() {
+    return {
+      requests: this.report,
+      tocModules: describeShape(this.moduleRecords),
+      tocTopics: describeShape(this.topicRecords),
+      topicTypes: countBy(this.topicRecords, (topic) => String(topic.TypeIdentifier)),
+      fileEndings: countBy(this.topicRecords, (topic) => fileEnding(topic.Url)),
+    };
+  }
+
   // Turn D2L's nested record into the small object the rest of the extension uses.
   toCourse(item) {
     const orgUnit = item?.OrgUnit;
@@ -94,4 +153,17 @@ export class D2lClient {
       endDate: access.EndDate,
     };
   }
+}
+
+function countBy(items, keyOf) {
+  const counts = {};
+  for (const item of items) counts[keyOf(item)] = (counts[keyOf(item)] ?? 0) + 1;
+  return counts;
+}
+
+// Only well-known endings are named, so no part of a real file name can slip through.
+function fileEnding(url) {
+  const known = ["pdf", "doc", "docx", "ppt", "pptx", "xls", "xlsx", "html", "htm", "txt", "zip", "mp4", "png", "jpg"];
+  const ending = String(url ?? "").split(/[?#]/)[0].split(".").pop().toLowerCase();
+  return known.includes(ending) ? ending : "other";
 }
