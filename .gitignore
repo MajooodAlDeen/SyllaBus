@@ -1,0 +1,9 @@
+# Saved API responses and downloaded outlines must never be committed
+*.pdf
+*.har
+local/
+
+# Editor and OS files
+.vscode/
+Thumbs.db
+.DS_Store

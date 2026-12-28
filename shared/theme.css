@@ -1,0 +1,45 @@
+/* Colours and the logo, used by both the popup and the dashboard. */
+:root {
+  --navy: #14213d;
+  --amber: #fca311;
+}
+
+body {
+  margin: 0;
+  background: #ffffff;
+  color: var(--navy);
+  font-family: system-ui, sans-serif;
+}
+
+.logo {
+  margin: 0;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.logo .sylla {
+  color: var(--navy);
+}
+
+.logo .bus {
+  color: var(--amber);
+}
+
+button {
+  padding: 8px 14px;
+  border: none;
+  border-radius: 6px;
+  background: var(--navy);
+  color: #ffffff;
+  font: inherit;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #22345c;
+}
+
+button:focus-visible {
+  outline: 3px solid var(--amber);
+  outline-offset: 2px;
+}

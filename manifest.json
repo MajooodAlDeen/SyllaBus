@@ -1,0 +1,10 @@
+{
+  "manifest_version": 3,
+  "name": "SyllaBus",
+  "version": "0.1.0",
+  "description": "Finds the course outlines in your University of Guelph CourseLink courses.",
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_title": "SyllaBus"
+  }
+}
