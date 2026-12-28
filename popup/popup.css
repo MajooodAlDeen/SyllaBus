@@ -1,8 +1,38 @@
 body {
-  width: 280px;
+  width: 340px;
   padding: 16px;
 }
 
 .logo {
   font-size: 22px;
+}
+
+.tabs {
+  display: flex;
+  margin-top: 12px;
+  border-bottom: 2px solid #e3e6ec;
+}
+
+.tabs button,
+.tabs button:hover {
+  flex: 1;
+  border-radius: 0;
+  border-bottom: 3px solid transparent;
+  background: none;
+  color: var(--navy);
+}
+
+.tabs button[aria-selected="true"] {
+  border-bottom-color: var(--amber);
+  font-weight: 700;
+}
+
+.courses {
+  max-height: 260px;
+  overflow-y: auto;
+}
+
+#open-dashboard {
+  width: 100%;
+  margin-top: 12px;
 }

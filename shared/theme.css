@@ -74,3 +74,50 @@ button:focus-visible {
   outline: 3px solid var(--navy);
   outline-offset: 2px;
 }
+
+.courses {
+  padding: 0;
+  list-style: none;
+}
+
+.courses > li {
+  padding: 10px 0;
+  border-bottom: 1px solid #e3e6ec;
+}
+
+.courses a {
+  color: var(--navy);
+}
+
+.heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.reason {
+  color: #5b6478;
+  white-space: nowrap;
+}
+
+.term-picker {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+}
+
+select {
+  padding: 6px 10px;
+  border: 2px solid var(--navy);
+  border-radius: 6px;
+  background: #ffffff;
+  color: var(--navy);
+  font: inherit;
+}
+
+select:focus-visible,
+summary:focus-visible {
+  outline: 3px solid var(--amber);
+  outline-offset: 2px;
+}

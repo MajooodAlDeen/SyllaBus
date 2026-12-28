@@ -1,21 +1,32 @@
 import { guelph } from "../schools/guelph.js";
 import { D2lClient, NotLoggedInError } from "../platforms/d2l.js";
-import { splitCourses } from "../core/courses.js";
+import { organizeCourses, defaultTermKey, whyUnavailable } from "../core/courses.js";
 import { createLoginNotice } from "../shared/login-notice.js";
+import { courseItem, fillTermMenu } from "../shared/course-list.js";
 
 const status = document.getElementById("status");
-const list = document.getElementById("courses");
-const hiddenSection = document.getElementById("hidden-section");
-const hiddenList = document.getElementById("hidden-courses");
+const termPicker = document.getElementById("term-picker");
+const termMenu = document.getElementById("term");
+const termsArea = document.getElementById("terms");
+const resourcesSection = document.getElementById("resources-section");
+const resourcesList = document.getElementById("resources");
 const loginArea = document.getElementById("login-area");
 const reloadButton = document.getElementById("reload");
 const copyButton = document.getElementById("copy-report");
 
-let report = "";
+let client;
+let rows = []; // one per course: { course, termKey, item, loaded }
+let summary = {};
+let loading = false;
 
 reloadButton.addEventListener("click", load);
+termMenu.addEventListener("change", () => {
+  showSelectedTerm();
+  loadVisibleContents();
+});
 copyButton.addEventListener("click", async () => {
-  await navigator.clipboard.writeText(report);
+  const report = { summary, ...client.getStructureReport() };
+  await navigator.clipboard.writeText(JSON.stringify(report, null, 2));
   copyButton.textContent = "Copied";
 });
 
@@ -23,47 +34,99 @@ load();
 
 async function load() {
   status.textContent = "Loading your courses…";
-  list.replaceChildren();
-  hiddenList.replaceChildren();
-  hiddenSection.hidden = true;
+  termPicker.hidden = true;
+  termsArea.replaceChildren();
+  resourcesList.replaceChildren();
+  resourcesSection.hidden = true;
   loginArea.replaceChildren();
   reloadButton.disabled = true;
   copyButton.textContent = "Copy structure report";
-
-  const client = new D2lClient(guelph);
-  let summary;
+  rows = [];
+  summary = {};
+  client = new D2lClient(guelph);
 
   try {
-    const { current, hidden } = splitCourses(await client.getCourses());
+    const { terms, resources } = organizeCourses(await client.getCourses(), guelph);
+    for (const term of terms) addTerm(term);
 
-    const items = current.map(courseItem);
-    list.append(...items);
-    for (const course of hidden) hiddenList.append(courseItem(course));
-    hiddenSection.hidden = hidden.length === 0;
+    resourcesList.append(...resources.map(courseItem));
+    resourcesSection.hidden = resources.length === 0;
 
-    status.textContent = `${current.length} current course(s), ${hidden.length} hidden.`;
-    summary = { current: current.length, hidden: countReasons(hidden) };
+    fillTermMenu(termMenu, terms, defaultTermKey(terms));
+    termPicker.hidden = false;
+    showSelectedTerm();
 
-    // One course at a time, to go easy on the server.
-    for (const [index, course] of current.entries()) {
-      await showContents(client, course, items[index], `toc (course ${index + 1})`);
-    }
+    summary = {
+      coursesPerTerm: Object.fromEntries(terms.map((term) => [term.key, term.courses.length])),
+      resources: resources.length,
+    };
+    status.textContent = terms.length === 0 ? "No courses found." : "";
   } catch (error) {
-    if (error instanceof NotLoggedInError) {
-      status.textContent = ""; // the notice says it all
-      loginArea.append(createLoginNotice(guelph));
-    } else {
-      status.textContent = `Could not load your courses. ${error.message}`;
-    }
-    summary = { ...summary, error: error.message };
+    showError(error);
+    reloadButton.disabled = false;
+    return;
+  }
+  await loadVisibleContents();
+}
+
+// A heading and list for one semester.
+function addTerm(term) {
+  const section = document.createElement("section");
+  section.dataset.term = term.key;
+
+  const heading = document.createElement("h2");
+  heading.textContent = term.label;
+
+  const list = document.createElement("ul");
+  list.className = "courses";
+  for (const course of term.courses) {
+    const item = courseItem(course);
+    list.append(item);
+    rows.push({ course, termKey: term.key, item, loaded: false });
   }
 
-  report = JSON.stringify({ summary, ...client.getStructureReport() }, null, 2);
+  section.append(heading, list);
+  termsArea.append(section);
+}
+
+function isSelected(termKey) {
+  return termMenu.value === "all" || termMenu.value === termKey;
+}
+
+function showSelectedTerm() {
+  for (const section of termsArea.children) section.hidden = !isSelected(section.dataset.term);
+}
+
+// Fetch contents only for courses on screen, one at a time to go easy on the server.
+async function loadVisibleContents() {
+  if (loading) return; // the running loop will pick up the new selection
+  loading = true;
+  reloadButton.disabled = true;
+  try {
+    let row;
+    while ((row = rows.find((r) => !r.loaded && isSelected(r.termKey) && !whyUnavailable(r.course)))) {
+      row.loaded = true;
+      await showContents(row.course, row.item, `toc (course ${rows.indexOf(row) + 1})`);
+    }
+  } catch (error) {
+    showError(error);
+  }
+  loading = false;
   reloadButton.disabled = false;
 }
 
+function showError(error) {
+  if (error instanceof NotLoggedInError) {
+    status.textContent = ""; // the notice says it all
+    loginArea.replaceChildren(createLoginNotice(guelph));
+  } else {
+    status.textContent = `Could not load your courses. ${error.message}`;
+  }
+  summary = { ...summary, error: error.message };
+}
+
 // Add a course's Content section under its name. One failing course does not stop the rest.
-async function showContents(client, course, item, label) {
+async function showContents(course, item, label) {
   const note = document.createElement("p");
   note.className = "note";
   note.textContent = "Loading contents…";
@@ -84,42 +147,14 @@ async function showContents(client, course, item, label) {
   }
 
   const details = document.createElement("details");
-  const summary = document.createElement("summary");
-  summary.textContent = `${topics.length} item(s) in Content`;
+  const heading = document.createElement("summary");
+  heading.textContent = `${topics.length} item(s) in Content`;
   const files = document.createElement("ul");
   for (const topic of topics) {
     const file = document.createElement("li");
     file.textContent = `${[...topic.modules, topic.title].join(" › ")} (${topic.type})`;
     files.append(file);
   }
-  details.append(summary, files);
+  details.append(heading, files);
   note.replaceWith(details);
-}
-
-// textContent (not innerHTML) so a course name can never be run as HTML.
-function courseItem(course) {
-  const item = document.createElement("li");
-
-  const link = document.createElement("a");
-  link.href = course.url;
-  link.target = "_blank";
-  link.textContent = course.name;
-  const heading = document.createElement("div");
-  heading.className = "heading";
-  heading.append(link);
-  item.append(heading);
-
-  if (course.reason) {
-    const reason = document.createElement("span");
-    reason.className = "reason";
-    reason.textContent = course.reason;
-    heading.append(reason);
-  }
-  return item;
-}
-
-function countReasons(courses) {
-  const counts = {};
-  for (const { reason } of courses) counts[reason] = (counts[reason] ?? 0) + 1;
-  return counts;
 }

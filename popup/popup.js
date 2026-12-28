@@ -1,23 +1,50 @@
 import { guelph } from "../schools/guelph.js";
 import { D2lClient, NotLoggedInError } from "../platforms/d2l.js";
-import { splitCourses } from "../core/courses.js";
+import { organizeCourses, defaultTermKey } from "../core/courses.js";
 import { createLoginNotice } from "../shared/login-notice.js";
+import { courseItem, fillTermMenu } from "../shared/course-list.js";
 
 const status = document.getElementById("status");
-const button = document.getElementById("open-dashboard");
+const content = document.getElementById("content");
+const termMenu = document.getElementById("term");
+const courseList = document.getElementById("courses");
+const resourceList = document.getElementById("resources");
+const tabs = [...document.querySelectorAll('[role="tab"]')];
 
-button.addEventListener("click", () => {
+document.getElementById("open-dashboard").addEventListener("click", () => {
   // getURL turns a path inside the extension into a chrome-extension:// address.
   chrome.tabs.create({ url: chrome.runtime.getURL("dashboard/dashboard.html") });
   window.close();
 });
 
-showStatus();
+// Each tab names the panel it shows in aria-controls.
+for (const tab of tabs) {
+  tab.addEventListener("click", () => {
+    for (const other of tabs) {
+      const selected = other === tab;
+      other.setAttribute("aria-selected", String(selected));
+      document.getElementById(other.getAttribute("aria-controls")).hidden = !selected;
+    }
+  });
+}
 
-async function showStatus() {
+showCourses();
+
+async function showCourses() {
   try {
-    const { current } = splitCourses(await new D2lClient(guelph).getCourses());
-    status.textContent = `Current courses: ${current.length}`;
+    const { terms, resources } = organizeCourses(await new D2lClient(guelph).getCourses(), guelph);
+
+    const showTerm = () => {
+      const chosen = terms.filter((t) => termMenu.value === "all" || termMenu.value === t.key);
+      courseList.replaceChildren(...chosen.flatMap((t) => t.courses).map(courseItem));
+    };
+    fillTermMenu(termMenu, terms, defaultTermKey(terms));
+    termMenu.addEventListener("change", showTerm);
+    showTerm();
+    resourceList.replaceChildren(...resources.map(courseItem));
+
+    status.hidden = true;
+    content.hidden = false;
   } catch (error) {
     if (error instanceof NotLoggedInError) {
       status.replaceWith(createLoginNotice(guelph));

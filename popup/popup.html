@@ -9,6 +9,23 @@
 <body>
   <h1 class="logo"><span class="sylla">SYLLA</span><span class="bus">BUS</span></h1>
   <p id="status" role="status">Checking CourseLink…</p>
+
+  <div id="content" hidden>
+    <div class="tabs" role="tablist">
+      <button id="courses-tab" type="button" role="tab" aria-controls="courses-panel" aria-selected="true">Courses</button>
+      <button id="resources-tab" type="button" role="tab" aria-controls="resources-panel" aria-selected="false">Resources</button>
+    </div>
+
+    <div id="courses-panel" role="tabpanel">
+      <p><label class="term-picker">Semester <select id="term"></select></label></p>
+      <ul id="courses" class="courses"></ul>
+    </div>
+
+    <div id="resources-panel" role="tabpanel" hidden>
+      <ul id="resources" class="courses"></ul>
+    </div>
+  </div>
+
   <button id="open-dashboard" type="button">Open dashboard</button>
 
   <script type="module" src="popup.js"></script>
