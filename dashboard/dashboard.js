@@ -1,19 +1,17 @@
 import { guelph } from "../schools/guelph.js";
 import { D2lClient, NotLoggedInError } from "../platforms/d2l.js";
 import { splitCourses } from "../core/courses.js";
+import { createLoginNotice } from "../shared/login-notice.js";
 
 const status = document.getElementById("status");
 const list = document.getElementById("courses");
 const hiddenSection = document.getElementById("hidden-section");
 const hiddenList = document.getElementById("hidden-courses");
-const loginLink = document.getElementById("login-link");
+const loginArea = document.getElementById("login-area");
 const reloadButton = document.getElementById("reload");
 const copyButton = document.getElementById("copy-report");
 
 let report = "";
-
-loginLink.href = guelph.baseUrl;
-loginLink.textContent = `Open ${guelph.lmsName} to log in`;
 
 reloadButton.addEventListener("click", load);
 copyButton.addEventListener("click", async () => {
@@ -28,7 +26,7 @@ async function load() {
   list.replaceChildren();
   hiddenList.replaceChildren();
   hiddenSection.hidden = true;
-  loginLink.hidden = true;
+  loginArea.replaceChildren();
   reloadButton.disabled = true;
   copyButton.textContent = "Copy structure report";
 
@@ -46,8 +44,8 @@ async function load() {
     summary = { current: current.length, hidden: countReasons(hidden) };
   } catch (error) {
     if (error instanceof NotLoggedInError) {
-      status.textContent = `You are not logged in to ${guelph.lmsName}. Log in, then reload.`;
-      loginLink.hidden = false;
+      status.textContent = ""; // the notice says it all
+      loginArea.append(createLoginNotice(guelph));
     } else {
       status.textContent = `Could not load your courses. ${error.message}`;
     }

@@ -43,3 +43,34 @@ button:focus-visible {
   outline: 3px solid var(--amber);
   outline-offset: 2px;
 }
+
+.login-notice {
+  margin: 16px 0;
+  padding: 16px;
+  border: 3px solid var(--amber);
+  border-radius: 10px;
+  background: #fff4de;
+}
+
+.login-notice strong {
+  font-size: 1.15em;
+}
+
+.login-notice p {
+  margin: 8px 0 14px;
+}
+
+.login-notice a {
+  display: inline-block;
+  padding: 10px 18px;
+  border-radius: 6px;
+  background: var(--amber);
+  color: var(--navy);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.login-notice a:focus-visible {
+  outline: 3px solid var(--navy);
+  outline-offset: 2px;
+}

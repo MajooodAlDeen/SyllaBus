@@ -26,8 +26,7 @@ main {
   border-bottom: 1px solid #e3e6ec;
 }
 
-.courses a,
-#login-link {
+.courses a {
   color: var(--navy);
 }
 
