@@ -121,3 +121,8 @@ summary:focus-visible {
   outline: 3px solid var(--amber);
   outline-offset: 2px;
 }
+
+/* Without this, a display rule such as flex would override the hidden attribute. */
+[hidden] {
+  display: none !important;
+}
