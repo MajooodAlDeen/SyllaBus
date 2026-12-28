@@ -7,7 +7,10 @@ Unofficial: not made or endorsed by the University of Guelph or D2L.
 
 ## Status
 
-Step 1 of 7: the popup and an empty dashboard. It does not talk to CourseLink yet.
+Step 2 of 7: the dashboard lists your current courses. It does not look for outlines yet.
+
+Log in to CourseLink in the same Chrome profile first. SyllaBus uses that login
+and never sees your password.
 
 ## Install
 
@@ -25,6 +28,12 @@ After changing the code, click the reload arrow on the SyllaBus card.
 | `popup/` | The small window behind the toolbar icon |
 | `dashboard/` | The full-tab page |
 | `shared/` | Colours and logo used by both |
+| `schools/` | One settings file per school |
+| `platforms/` | Code for a learning system (D2L Brightspace) |
+| `core/` | Logic that depends on neither |
+
+The **Copy structure report** button on the dashboard copies the field names and
+types of CourseLink's responses, without their values, for debugging.
 
 ## Privacy
 

@@ -12,3 +12,39 @@ main {
   margin: 0 auto;
   padding: 32px;
 }
+
+.courses {
+  padding: 0;
+  list-style: none;
+}
+
+.courses li {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid #e3e6ec;
+}
+
+.courses a,
+#login-link {
+  color: var(--navy);
+}
+
+.reason {
+  color: #5b6478;
+  white-space: nowrap;
+}
+
+summary {
+  cursor: pointer;
+}
+
+.tools {
+  margin-top: 32px;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}

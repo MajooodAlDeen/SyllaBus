@@ -11,7 +11,20 @@
     <h1 class="logo"><span class="sylla">SYLLA</span><span class="bus">BUS</span></h1>
   </header>
   <main>
-    <p>No courses loaded yet.</p>
+    <p id="status" role="status"></p>
+    <p><a id="login-link" target="_blank" hidden></a></p>
+    <ul id="courses" class="courses"></ul>
+
+    <details id="hidden-section" hidden>
+      <summary>Hidden courses</summary>
+      <ul id="hidden-courses" class="courses"></ul>
+    </details>
+
+    <p class="tools">
+      <button id="reload" type="button">Reload</button>
+      <button id="copy-report" type="button">Copy structure report</button>
+    </p>
   </main>
+  <script type="module" src="dashboard.js"></script>
 </body>
 </html>
